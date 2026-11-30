@@ -15,15 +15,21 @@ typedef struct msg{
 import "C"
 
 import (
-	"fmt"
+	"strconv"
+	"os"
 )
 
 const (
 	AHAHAH = 1488
+	SERVER_FILE = "/tmp/server_fifo"
+	CTL_BUFF = 128
+	SC = "_SC"
+	CS = "_CS"
 )
 
-func GetMessage() {
-	fmt.Println(int(1))
-	fmt.Println(int(C.SERVER_KEY))
+func GetPidFname() string {
+	pid := strconv.Itoa(os.Getpid())
+
+	return "/tmp/" + pid
 }
 
