@@ -33,3 +33,9 @@ func GetPidFname() string {
 	return "/tmp/" + pid
 }
 
+func RM(fname string) {
+	err := os.Remove(fname)
+	if err != nil && !os.IsNotExist(err) {
+		panic(err)
+	}
+}

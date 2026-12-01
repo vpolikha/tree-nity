@@ -7,6 +7,40 @@ import (
 	"tree-nity/internal/common"
 )
 
+func ReadFifo(ch chan string, fname string) {
+	// creating SERVER FIFO for reading
+	err := syscall.Mkfifo(fname + common.CS, 0600)
+	if err != nil {
+    		panic(err)
+	}	
+	defer os.Remove(fname)
+	
+	ch <- "CS fifo created"
+
+	// opening SERVER FIFO for reading
+	fifo, err := os.OpenFile(fname + common.CS, os.O_RDONLY, 0600,)
+	if err != nil {
+		panic(err)
+	}
+	defer fifo.Close() //guarantie the file close
+
+	buffer := make([]byte, common.CTL_BUFF)
+	for {
+	        n, err := fifo.Read(buffer)
+		if n == 0 {
+			continue
+		}
+        	if err != nil {
+	            fmt.Println("Read error:", err)
+	            break
+        	}
+
+	        if n > 0 {
+	            fmt.Printf("CLIENT received %d bytes: %q\n", n, buffer[:n])
+        	}
+    	}
+}
+
 func WriteFifo(fname string) {
 	fifo, err := os.OpenFile(fname + common.SC, os.O_WRONLY, 0600,)
 	if err != nil {
@@ -14,7 +48,7 @@ func WriteFifo(fname string) {
 	}
 	defer fifo.Close() //guarantie the file close
 
-	msg := []byte("PRIVET PARIKMAHERU")
+	msg := []byte("ZDAROVA, YA SERVER")
 	n, err := fifo.Write(msg)
 	if err != nil {
 		fmt.Println("Write error:", err)
@@ -23,6 +57,8 @@ func WriteFifo(fname string) {
 }
 
 func CtlFifo(ch chan string) {
+	ctl_ch := make(chan string)
+
 	// opening SERVER FIFO for reading
 	fifo, err := os.OpenFile(common.SERVER_FILE, os.O_RDONLY, 0600,)
 	if err != nil {
@@ -42,8 +78,11 @@ func CtlFifo(ch chan string) {
         	}
 
 	        if n > 0 {
-			fmt.Printf("SERVER CTLFIFO received %d bytes: %q\n", n, buffer[:n])
-			go WriteFifo(string(buffer[:n]))
+			fname := string(buffer[:n])
+			fmt.Printf("SERVER CTLFIFO received %d bytes: %s\n", n, fname)
+			go ReadFifo(ctl_ch, fname)
+			<- ctl_ch
+			go WriteFifo(fname)
         	}
     	}
 
@@ -57,6 +96,7 @@ func StartServer() {
 	ch := make(chan string)
 
 	// creating SERVER FIFO
+	common.RM(common.SERVER_FILE)	
 	err := syscall.Mkfifo(common.SERVER_FILE, 0600)
 	if err != nil {
     		panic(err)
