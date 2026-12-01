@@ -19,6 +19,16 @@ import (
 	"os"
 )
 
+var Exit = struct {
+    General int
+    Topic   int
+    IPC     int
+}{
+    General: 1,
+    Topic:   2,
+    IPC:     3,
+}
+
 const (
 	AHAHAH = 1488
 	SERVER_FILE = "/tmp/server_fifo"
@@ -26,6 +36,11 @@ const (
 	SC = "_SC"
 	CS = "_CS"
 )
+
+func HandleError (err string, ecode int) {
+	fmt.Fprintln(os.Stderr, err)
+	os.Exit(ecode)
+}
 
 func GetPidFname() string {
 	pid := strconv.Itoa(os.Getpid())
