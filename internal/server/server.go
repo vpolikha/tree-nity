@@ -56,11 +56,11 @@ func WriteFifo(fname string) {
 	fmt.Printf("Sent %d bytes\n", n)
 }
 
-func CtlFifo(ch chan string) {
+func CtlFifo(ch chan string, server_file string) {
 	ctl_ch := make(chan string)
 
 	// opening SERVER FIFO for reading
-	fifo, err := os.OpenFile(common.SERVER_FILE, os.O_RDONLY, 0600,)
+	fifo, err := os.OpenFile(server_file, os.O_RDONLY, 0600,)
 	if err != nil {
 		panic(err)
 	}
@@ -90,19 +90,20 @@ func CtlFifo(ch chan string) {
 }
 
 func StartServer() {
-	fmt.Println("=====SERVER=====")
-	fmt.Println(common.AHAHAH)
+	fmt.Println("=====SERVER=====") // REMOVE IN THE END !!!
+	server_file := common.GetPidFname("/tmp/.treenity.")
+	fmt.Println(server_file)
 
 	ch := make(chan string)
 
 	// creating SERVER FIFO
-	common.RM(common.SERVER_FILE)	
-	err := syscall.Mkfifo(common.SERVER_FILE, 0600)
+	common.RM(server_file)	
+	err := syscall.Mkfifo(server_file, 0600)
 	if err != nil {
     		panic(err)
 	}	
-	defer os.Remove(common.SERVER_FILE)
+	defer os.Remove(server_file)
 
-	go CtlFifo(ch)
+	go CtlFifo(ch ,server_file)
 	<- ch
 }

@@ -1,51 +1,64 @@
 package common
 
-/*
-#include <sys/msg.h>
-
-#define BUF_SIZE 100
-#define SERVER_KEY 1
-
-typedef struct msg{
-	long type;
-	char data[BUF_SIZE];
-} msg;
-
-*/
-import "C"
-
 import (
 	"strconv"
 	"os"
+	"fmt"
 )
 
 var Exit = struct {
-    General int
-    Topic   int
-    IPC     int
+	General int
+	Topic   int
+	IPC     int
 }{
-    General: 1,
-    Topic:   2,
-    IPC:     3,
+	General: 1,
+	Topic:   2,
+	IPC:     3,
+}
+
+var OpCodes = struct {
+	Info	byte
+	List	byte
+	Create	byte
+	Produce byte
+	Consume byte
+}{
+	Info:		0,
+	List:		1,
+	Create:		2,
+	Produce:	3,
+	Consume:	4,
+}
+
+var Names = struct {
+	Info	string
+	List	string
+	Create	string
+	Produce string
+	Consume string
+}{
+	Info: "info",
+	List: "list",
+	Create: "create",
+	Produce: "produce",
+	Consume: "consume",
 }
 
 const (
-	AHAHAH = 1488
-	SERVER_FILE = "/tmp/server_fifo"
 	CTL_BUFF = 128
 	SC = "_SC"
 	CS = "_CS"
 )
 
-func HandleError (err string, ecode int) {
+func HandleError (err error, ecode int) {
 	fmt.Fprintln(os.Stderr, err)
 	os.Exit(ecode)
 }
 
-func GetPidFname() string {
+func GetPidFname(base string) string {
 	pid := strconv.Itoa(os.Getpid())
 
-	return "/tmp/" + pid
+	return base + pid
 }
 
 func RM(fname string) {
