@@ -1,6 +1,8 @@
 package common
 
 import (
+	"encoding/binary"
+	"syscall"
 	"strconv"
 	"os"
 	"fmt"
@@ -46,11 +48,11 @@ var Names = struct {
 
 const (
 	CTL_BUFF = 128
-	SC = "_SC"
-	CS = "_CS"
+	SC = "_sc"
+	CS = "_cs"
 )
 
-func HandleError (err error, ecode int) {
+func HandleError(err error, ecode int) {
 	fmt.Fprintln(os.Stderr, err)
 	os.Exit(ecode)
 }
@@ -64,6 +66,25 @@ func GetPidFname(base string) string {
 func RM(fname string) {
 	err := os.Remove(fname)
 	if err != nil && !os.IsNotExist(err) {
-		panic(err)
+		HandleError(err, Exit.IPC)
 	}
+}
+
+func CreateFifo(fname string) {
+	// creating CLIENT FIFO for reading
+	RM(fname)
+	err := syscall.Mkfifo(fname, 0600)
+	if err != nil {
+		HandleError(err, Exit.IPC)
+	}	
+}
+
+func Uint32ToBytes(n uint32) []byte {
+	buf := make([]byte, 4)
+	binary.BigEndian.PutUint32(buf, uint32(n))
+	return buf
+}
+
+func BytesToUint32(bytes []byte) uint32 {
+	return binary.BigEndian.Uint32(bytes)
 }

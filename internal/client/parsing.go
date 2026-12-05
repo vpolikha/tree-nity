@@ -11,7 +11,7 @@ type Command struct {
 	Topic   string
 	Client  string
 	Prefix  string
-	Offset  int
+	Offset  uint32
 	Raw     bool
 	HasOffset bool
 }
@@ -67,11 +67,11 @@ func ParseArgs(argc int, args []string) (*Command, error) {
 					return nil, fmt.Errorf("--offset requires a value")
 				}
 				i++
-				offset, err := strconv.Atoi(args[i])
+				offset, err := strconv.ParseUint(args[i], 10, 32)
 				if err != nil || offset < 0 {
 					return nil, fmt.Errorf("invalid offset")
 				}
-				cmd.Offset = offset
+				cmd.Offset = uint32(offset)
 				cmd.HasOffset = true
 			default:
 				return nil, fmt.Errorf("unknown option: %s", args[i])

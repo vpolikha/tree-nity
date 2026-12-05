@@ -7,6 +7,13 @@ import (
 	"tree-nity/internal/common"
 )
 
+func CreateTunnel(base string) {
+	cs_fname := common.GetPidFname(base) + common.CS
+	sc_fname := common.GetPidFname(base) + common.SC
+	common.CreateFifo(cs_fname)
+	common.CreateFifo(sc_fname)
+}
+
 func ReadFifo(ch chan string, fname string) {
 	// creating CLIENT FIFO for reading
 	err := syscall.Mkfifo(fname, 0600)
@@ -61,14 +68,14 @@ func WriteFifo(fname string) {
 
 func Consumer(fifo *os.File) {
 	ch_read := make(chan string)
-	fname := common.GetPidFname()
+	fname := common.GetPidFname("")
 	common.RM(fname + common.SC)	
 	common.RM(fname + common.CS)	
 
 	go ReadFifo(ch_read, fname + common.SC)
 	<- ch_read
 
-	msg := []byte(common.GetPidFname())
+	msg := []byte(common.GetPidFname(""))
 	n, err := fifo.Write(msg)
 	if err != nil {
 		fmt.Println("Write error:", err)
